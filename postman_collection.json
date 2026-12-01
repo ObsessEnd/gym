@@ -1,0 +1,579 @@
+{
+  "info": {
+    "name": "ENDGYM 3-Layer Backend API (CRUD & Reports)",
+    "_postman_id": "e6f2c710-91b4-4e5a-9b7a-endgym202601",
+    "description": "Bộ sưu tập Postman đầy đủ cho đồ án Quản lý Phòng Gym (3-Layer Backend). Chạy các request Login trước để tự động lưu Bearer JWT vào biến collection. Đổi biến baseUrl sang link https://*.trycloudflare.com khi test qua Reverse Tunnel.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "adminEmail", "value": "admin@gym.com" },
+    { "key": "trainerEmail", "value": "trainer.the@gym.com" },
+    { "key": "memberEmail", "value": "thaianh@gmail.com" },
+    { "key": "demoPassword", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "trainerToken", "value": "" },
+    { "key": "memberToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "0. System & OpenAPI",
+      "item": [
+        {
+          "name": "GET Health Check",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/health" }
+        },
+        {
+          "name": "GET API Directory",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api" }
+        },
+        {
+          "name": "GET OpenAPI 3.0 Spec JSON",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/docs.json" }
+        }
+      ]
+    },
+    {
+      "name": "1. Auth & Profile",
+      "item": [
+        {
+          "name": "POST Login Admin (Auto-Save Token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && res.data && res.data.token) {",
+                  "  pm.collectionVariables.set('adminToken', res.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{demoPassword}}\"\n}" },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "POST Login Trainer (Auto-Save Token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && res.data && res.data.token) {",
+                  "  pm.collectionVariables.set('trainerToken', res.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{trainerEmail}}\",\n  \"password\": \"{{demoPassword}}\"\n}" },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "POST Login Member (Auto-Save Token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && res.data && res.data.token) {",
+                  "  pm.collectionVariables.set('memberToken', res.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{memberEmail}}\",\n  \"password\": \"{{demoPassword}}\"\n}" },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "POST Register Member",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Hội Viên Mới Test\",\n  \"email\": \"new.member@gym.com\",\n  \"password\": \"123456\",\n  \"phone\": \"0912345678\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "GET My Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{memberToken}}" }],
+            "url": "{{baseUrl}}/api/auth/profile"
+          }
+        },
+        {
+          "name": "PUT Update My Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{memberToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Hội viên Lê Thái Anh\",\n  \"phone\": \"0901000004\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/profile"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Users CRUD (Admin)",
+      "item": [
+        {
+          "name": "GET List Users",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/users?page=1&limit=20"
+          }
+        },
+        {
+          "name": "GET User By ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/users/4"
+          }
+        },
+        {
+          "name": "POST Create User",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Hội viên Postman Test\",\n  \"email\": \"postman.user@gym.com\",\n  \"password\": \"123456\",\n  \"phone\": \"0988111222\",\n  \"role\": \"member\",\n  \"is_active\": 1\n}"
+            },
+            "url": "{{baseUrl}}/api/users"
+          }
+        },
+        {
+          "name": "PUT Update User",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Hội viên Postman Đã Sửa\",\n  \"phone\": \"0988333444\",\n  \"role\": \"member\",\n  \"is_active\": 1\n}"
+            },
+            "url": "{{baseUrl}}/api/users/9"
+          }
+        },
+        {
+          "name": "PATCH Toggle User Status",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/users/9/toggle-status"
+          }
+        },
+        {
+          "name": "DELETE User (Smart Delete)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/users/9"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Membership Plans CRUD",
+      "item": [
+        {
+          "name": "GET List Plans (Public)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/plans?page=1&limit=10" }
+        },
+        {
+          "name": "GET Plan By ID (Public)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/plans/1" }
+        },
+        {
+          "name": "POST Create Plan (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Gói Demo Postman 45 Ngày\",\n  \"duration_days\": 45,\n  \"price\": 690000,\n  \"description\": \"Gói dùng cho kiểm thử CRUD\",\n  \"is_active\": 1\n}"
+            },
+            "url": "{{baseUrl}}/api/plans"
+          }
+        },
+        {
+          "name": "PUT Update Plan (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Gói Demo Postman Đã Cập Nhật\",\n  \"duration_days\": 60,\n  \"price\": 850000,\n  \"description\": \"Cập nhật giá và thời hạn\",\n  \"is_active\": 1\n}"
+            },
+            "url": "{{baseUrl}}/api/plans/6"
+          }
+        },
+        {
+          "name": "PATCH Toggle Plan Status (Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/plans/6/toggle-status"
+          }
+        },
+        {
+          "name": "DELETE Plan (Smart Delete - Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/plans/6"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Memberships CRUD",
+      "item": [
+        {
+          "name": "GET My Memberships (Member)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{memberToken}}" }],
+            "url": "{{baseUrl}}/api/memberships/my"
+          }
+        },
+        {
+          "name": "GET All Memberships (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/memberships?page=1&limit=20"
+          }
+        },
+        {
+          "name": "GET Membership By ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/memberships/1"
+          }
+        },
+        {
+          "name": "POST Register/Extend Membership (Member)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{memberToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"membership_plan_id\": 1\n}" },
+            "url": "{{baseUrl}}/api/memberships/register"
+          }
+        },
+        {
+          "name": "POST Create Membership For User (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"user_id\": 4,\n  \"membership_plan_id\": 1\n}" },
+            "url": "{{baseUrl}}/api/memberships"
+          }
+        },
+        {
+          "name": "PUT Update Membership (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"paid_amount\": 480000,\n  \"status\": \"active\"\n}"
+            },
+            "url": "{{baseUrl}}/api/memberships/1"
+          }
+        },
+        {
+          "name": "PATCH Cancel Membership",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/memberships/11/cancel"
+          }
+        },
+        {
+          "name": "DELETE Membership (Smart Delete - Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/memberships/11"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Check-ins CRUD",
+      "item": [
+        {
+          "name": "GET Check-in History (Admin / Trainer)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{trainerToken}}" }],
+            "url": "{{baseUrl}}/api/checkins?page=1&limit=15"
+          }
+        },
+        {
+          "name": "GET My Check-ins (Member)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{memberToken}}" }],
+            "url": "{{baseUrl}}/api/checkins/my"
+          }
+        },
+        {
+          "name": "GET Check-in By ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/checkins/1"
+          }
+        },
+        {
+          "name": "POST Perform Check-in (Admin / Trainer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{trainerToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"email_or_id\": \"EG-2309-5\"\n}" },
+            "url": "{{baseUrl}}/api/checkins"
+          }
+        },
+        {
+          "name": "PUT Update Check-in (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"checked_at\": \"2026-12-01T18:30:00\"\n}" },
+            "url": "{{baseUrl}}/api/checkins/20"
+          }
+        },
+        {
+          "name": "DELETE Check-in (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/checkins/20"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Trainer Slots CRUD",
+      "item": [
+        {
+          "name": "GET List Trainer Slots (Public)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/trainer-slots?available_only=1" }
+        },
+        {
+          "name": "GET Trainer Slot By ID (Public)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/trainer-slots/1" }
+        },
+        {
+          "name": "POST Create Trainer Slot (Trainer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{trainerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slot_date\": \"2026-12-12\",\n  \"start_time\": \"09:00\",\n  \"end_time\": \"10:00\"\n}"
+            },
+            "url": "{{baseUrl}}/api/trainer-slots"
+          }
+        },
+        {
+          "name": "PUT Update Trainer Slot",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{trainerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slot_date\": \"2026-12-12\",\n  \"start_time\": \"10:30\",\n  \"end_time\": \"11:30\"\n}"
+            },
+            "url": "{{baseUrl}}/api/trainer-slots/17"
+          }
+        },
+        {
+          "name": "DELETE Trainer Slot (Smart Delete)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{trainerToken}}" }],
+            "url": "{{baseUrl}}/api/trainer-slots/17"
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Training Bookings CRUD",
+      "item": [
+        {
+          "name": "GET My Bookings",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{memberToken}}" }],
+            "url": "{{baseUrl}}/api/bookings/my"
+          }
+        },
+        {
+          "name": "GET All Bookings (Admin / Trainer)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/bookings?page=1&limit=20"
+          }
+        },
+        {
+          "name": "GET Booking By ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/bookings/1"
+          }
+        },
+        {
+          "name": "POST Book PT Session (Member)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{memberToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"trainer_slot_id\": 17\n}" },
+            "url": "{{baseUrl}}/api/bookings"
+          }
+        },
+        {
+          "name": "PUT Update Booking (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"confirmed\"\n}" },
+            "url": "{{baseUrl}}/api/bookings/11"
+          }
+        },
+        {
+          "name": "PATCH Complete Booking (Trainer / Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{trainerToken}}" }],
+            "url": "{{baseUrl}}/api/bookings/11/complete"
+          }
+        },
+        {
+          "name": "PATCH Cancel Booking",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{memberToken}}" }],
+            "url": "{{baseUrl}}/api/bookings/11/cancel"
+          }
+        },
+        {
+          "name": "DELETE Booking",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/bookings/11"
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Reports (Admin)",
+      "item": [
+        {
+          "name": "GET Overview KPIs",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/reports/overview"
+          }
+        },
+        {
+          "name": "GET Expiring Soon (7 Days)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/reports/expiring-soon?days=7"
+          }
+        },
+        {
+          "name": "GET Revenue Stats",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/reports/revenue"
+          }
+        },
+        {
+          "name": "GET Check-in Stats",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/reports/checkins-stats"
+          }
+        }
+      ]
+    }
+  ]
+}

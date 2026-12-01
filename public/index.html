@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ENDGYM API Explorer — 3-Layer REST Backend</title>
+  <link rel="stylesheet" href="/css/api-docs.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <span class="brand-code">ENDGYM</span>
+      <span class="brand-title">3-Layer Backend REST API Explorer</span>
+    </div>
+    <div class="topbar-status">
+      <span id="healthBadge" class="status-pill status-loading">Đang kiểm tra /api/health...</span>
+      <span id="baseUrlLabel" class="base-url-chip"></span>
+      <a class="doc-link" href="/api/docs.json" target="_blank" rel="noopener">OpenAPI JSON</a>
+    </div>
+  </header>
+
+  <section class="auth-bar" aria-label="Xác thực Bearer JWT Token">
+    <form id="quickLoginForm" class="auth-login-form">
+      <label class="field-inline">
+        <span>Email</span>
+        <input id="loginEmail" type="email" placeholder="admin@gym.com" autocomplete="username" required>
+      </label>
+      <label class="field-inline">
+        <span>Mật khẩu</span>
+        <input id="loginPassword" type="password" placeholder="Nhập mật khẩu" autocomplete="current-password" required>
+      </label>
+      <button type="submit" class="btn btn-primary">Đăng nhập lấy JWT</button>
+    </form>
+
+    <div class="token-box">
+      <label class="field-inline token-field">
+        <span>Bearer Token</span>
+        <input id="bearerTokenInput" type="text" placeholder="Chưa có token — đăng nhập hoặc dán JWT vào đây">
+      </label>
+      <button type="button" id="clearTokenBtn" class="btn btn-secondary">Xóa Token</button>
+      <span id="authStatusText" class="auth-status-text">Chưa đăng nhập</span>
+    </div>
+  </section>
+
+  <main class="workspace">
+    <aside class="sidebar" aria-label="Danh sách API Endpoints">
+      <div class="sidebar-header">
+        <h2>Endpoints (<span id="endpointCount">0</span>)</h2>
+        <input id="endpointSearch" type="search" placeholder="Lọc theo đường dẫn, tên module...">
+      </div>
+      <nav id="endpointList" class="endpoint-list"></nav>
+    </aside>
+
+    <section class="tester-pane" aria-label="Bảng gửi HTTP Request thử nghiệm">
+      <div id="emptyNotice" class="panel-card">
+        Đang nạp danh sách endpoint từ <code>/api/docs.json</code>...
+      </div>
+
+      <div id="requestTester" class="tester-stack" hidden>
+        <div class="panel-card endpoint-hero">
+          <div class="endpoint-heading">
+            <span id="activeMethodBadge" class="method-badge">GET</span>
+            <code id="activePathText" class="active-path">/api/health</code>
+            <span id="activeTagBadge" class="tag-badge">System</span>
+          </div>
+          <p id="activeSummary" class="endpoint-summary"></p>
+          <p id="activeAuthNote" class="endpoint-auth-note"></p>
+        </div>
+
+        <div class="panel-card">
+          <h3>Tham số &amp; Nội dung Request</h3>
+
+          <div id="pathParamsBox" class="param-section" hidden>
+            <h4>Path Parameters (Bắt buộc)</h4>
+            <div id="pathParamsList" class="param-grid"></div>
+          </div>
+
+          <div id="queryParamsBox" class="param-section" hidden>
+            <h4>Query Parameters (Tùy chọn)</h4>
+            <div id="queryParamsList" class="param-grid"></div>
+          </div>
+
+          <div id="bodySection" class="param-section" hidden>
+            <div class="section-row">
+              <h4>JSON Body</h4>
+              <button type="button" id="resetSampleBodyBtn" class="btn btn-link">Khôi phục mẫu JSON</button>
+            </div>
+            <textarea id="requestBodyInput" rows="8" spellcheck="false"></textarea>
+          </div>
+
+          <div class="execute-row">
+            <button type="button" id="sendRequestBtn" class="btn btn-execute">Gửi HTTP Request</button>
+            <span id="requestUrlPreview" class="url-preview"></span>
+          </div>
+        </div>
+
+        <div class="panel-card response-card">
+          <div class="section-row">
+            <h3>JSON Response</h3>
+            <div class="response-meta">
+              <span id="responseStatusBadge" class="status-pill">Chưa gửi</span>
+              <span id="responseLatencyText" class="latency-text"></span>
+            </div>
+          </div>
+          <pre id="responseBodyPre" class="response-pre">{ "hint": "Nhấn 'Gửi HTTP Request' để kiểm tra trực tiếp trên máy chủ." }</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/api-docs.js"></script>
+</body>
+</html>
